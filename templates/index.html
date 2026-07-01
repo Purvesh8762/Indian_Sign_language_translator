@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html class="no-js" lang="">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <title>Indian Sign Language Translator Project</title>
+    <meta name="description" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Place favicon.ico in the root directory -->
+
+    <!-- ========================= CSS here ========================= -->
+    <link rel="stylesheet" href="../static/assets/css/bootstrap-5.0.0-beta1.min.css" />
+    <link rel="stylesheet" href="../static/assets/css/LineIcons.2.0.css"/>
+    <link rel="stylesheet" href="../static/assets/css/tiny-slider.css"/>
+    <link rel="stylesheet" href="../static/assets/css/animate.css"/>
+    <link rel="stylesheet" href="../static/assets/css/lindy-uikit.css"/>
+    <link rel="stylesheet" href="../static/assets/css/style.css"/>
+    <style>
+.modal-content {
+  border-radius: 12px;
+}
+.modal-title {
+  font-weight: 600;
+}
+</style>
+
+<script language="Javascript" type="text/javascript">
+
+
+	function createRequestObject() {
+		var tmpXmlHttpObject;
+		if (window.XMLHttpRequest) {
+				tmpXmlHttpObject = new XMLHttpRequest();
+		} else if (window.ActiveXObject) {
+			tmpXmlHttpObject = new ActiveXObject("Microsoft.XMLHTTP");
+		}
+	
+		return tmpXmlHttpObject;
+	}
+	
+	
+	var http = createRequestObject();
+	
+	function makeGetRequest1(st) {
+	   // st=document.frm.state.value;
+	   
+		http.open('get', '/UseridVali?userid=' + st);
+		http.onreadystatechange = processResponse1;
+		http.send(null);
+	}
+	
+	function processResponse1() {
+		if(http.readyState == 4){
+			var response = http.responseText;
+			if(response.includes("Userid is Not available, Please try another!!"))
+			{
+				//alert("yes")
+				document.getElementById('userid').value=""
+			}
+			document.getElementById('useridvali').innerHTML = response;
+			
+		}
+	}
+	 
+	</script>
+  </head>
+  <body>
+    <!--[if lte IE 9]>
+      <p class="browserupgrade">
+        You are using an <strong>outdated</strong> browser. Please
+        <a href="https://browsehappy.com/">upgrade your browser</a> to improve
+        your experience and security.
+      </p>
+    <![endif]-->
+
+    <!-- ========================= preloader start ========================= -->
+    <div class="preloader">
+      <div class="loader">
+        <div class="spinner">
+          <div class="spinner-container">
+            <div class="spinner-rotator">
+              <div class="spinner-left">
+                <div class="spinner-circle"></div>
+              </div>
+              <div class="spinner-right">
+                <div class="spinner-circle"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ========================= preloader end ========================= -->
+
+    <!-- ========================= hero-section-wrapper-5 start ========================= -->
+    <section id="home" class="hero-section-wrapper-5">
+
+      <!-- ========================= header-6 start ========================= -->
+      <header class="header header-6">
+        <div class="navbar-area">
+          <div class="container">
+            <div class="row align-items-center">
+              <div class="col-lg-12">
+                <nav class="navbar navbar-expand-lg">
+                  <a class="navbar-brand logo" href="/home/">
+                    Indian Sign Language Translator 
+                  </a>
+                  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent6" aria-controls="navbarSupportedContent6" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="toggler-icon"></span>
+                    <span class="toggler-icon"></span>
+                    <span class="toggler-icon"></span>
+                  </button>
+  
+                  <div class="collapse navbar-collapse sub-menu-bar" id="navbarSupportedContent6">
+                    <ul id="nav6" class="navbar-nav ms-auto">
+                      <li class="nav-item">
+                        <a class="page-scroll active" href="#home">Home</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="page-scroll" href="#feature">Feature</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="page-scroll" href="#about">About</a>
+                      </li>
+
+                      <li class="nav-item">
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#registerModal"> Registration</a>
+                      </li>
+                      <li class="nav-item">
+                        
+                  <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"> Login</a>
+                      </li>
+                    </ul>
+                  </div>
+                  
+              
+                  <!-- navbar collapse -->
+                </nav>
+                <!-- navbar -->
+              </div>
+            </div>
+            <!-- row -->
+          </div>
+          <!-- container -->
+        </div>
+        <!-- navbar area -->
+      </header>
+      <!-- ========================= header-6 end ========================= -->
+
+      <!-- ========================= hero-5 start ========================= -->
+      <div class="hero-section hero-style-5 img-bg" style="background-image: url('../static/assets/img/hero/hero-5/hero-bg.svg')">
+        <div class="container">
+          <div class="row">
+            <div class="col-lg-6">
+              <div class="hero-content-wrapper">
+                <h2 class="mb-30 wow fadeInUp" data-wow-delay=".2s">Indian Sign Language Translator</h2>
+                <p class="mb-30 wow fadeInUp" data-wow-delay=".4s">Bridging Communication Without Barriers</p>
+                 <a href="#feature" class="button button-lg radius-50 wow zoomIn">
+            Explore System <i class="lni lni-arrow-right"></i>
+          </a>
+              </div>
+            </div>
+            <div class="col-lg-6 align-self-end">
+              <div class="hero-image wow fadeInUp" data-wow-delay=".5s">
+                <img src="../static/assets/img/hero/hero-5/hero-img.svg" alt="">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ========================= hero-5 end ========================= -->
+
+    </section>
+    <!-- ========================= hero-section-wrapper-6 end ========================= -->
+
+    <!-- ========================= feature style-5 start ========================= -->
+    <section id="feature" class="feature-section feature-style-5">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-xxl-5 col-xl-5 col-lg-7 col-md-8">
+            <div class="section-title text-center mb-60">
+              <h3 class="mb-15 wow fadeInUp" data-wow-delay=".2s">Specializing In</h3>
+              <p class="wow fadeInUp" data-wow-delay=".4s">Stop wasting time and money designing and managing a website that doesn’t get results. Happiness guaranteed!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-4 col-md-6">
+            <div class="single-feature wow fadeInUp" data-wow-delay=".2s">
+              <div class="icon">
+                <i class="lni lni-vector"></i>
+                <svg width="110" height="72" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M110 54.7589C110 85.0014 85.3757 66.2583 55 66.2583C24.6243 66.2583 0 85.0014 0 54.7589C0 24.5164 24.6243 0 55 0C85.3757 0 110 24.5164 110 54.7589Z" fill="#EBF4FF"/>
+                  </svg>                  
+              </div>
+              <div class="content">
+               <h5>Gesture Recognition</h5>
+          <p>Real-time recognition of ISL hand gestures using computer vision.</p>
+         </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <div class="single-feature wow fadeInUp" data-wow-delay=".4s">
+              <div class="icon">
+                <i class="lni lni-pallet"></i>
+                <svg width="110" height="72" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M110 54.7589C110 85.0014 85.3757 66.2583 55 66.2583C24.6243 66.2583 0 85.0014 0 54.7589C0 24.5164 24.6243 0 55 0C85.3757 0 110 24.5164 110 54.7589Z" fill="#EBF4FF"/>
+                  </svg> 
+              </div>
+              <div class="content">
+                <h5>Text to Speech</h5>
+          <p>Text output is transformed into natural speech for communication.</p>
+        </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <div class="single-feature wow fadeInUp" data-wow-delay=".6s">
+              <div class="icon">
+                <i class="lni lni-stats-up"></i>
+                <svg width="110" height="72" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M110 54.7589C110 85.0014 85.3757 66.2583 55 66.2583C24.6243 66.2583 0 85.0014 0 54.7589C0 24.5164 24.6243 0 55 0C85.3757 0 110 24.5164 110 54.7589Z" fill="#EBF4FF"/>
+                  </svg> 
+              </div>
+              <div class="content">
+             <h5>Text to ISL</h5>
+          <p>Typed or spoken input is converted into ISL gestures.</p>
+         </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <div class="single-feature wow fadeInUp" data-wow-delay=".2s">
+              <div class="icon">
+                <i class="lni lni-code-alt"></i>
+                <svg width="110" height="72" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M110 54.7589C110 85.0014 85.3757 66.2583 55 66.2583C24.6243 66.2583 0 85.0014 0 54.7589C0 24.5164 24.6243 0 55 0C85.3757 0 110 24.5164 110 54.7589Z" fill="#EBF4FF"/>
+                  </svg> 
+              </div>
+              <div class="content">
+                   <h5>High Accuracy</h5>
+          <p>Deep learning models ensure accurate and reliable recognition.</p>
+     </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <div class="single-feature wow fadeInUp" data-wow-delay=".4s">
+              <div class="icon">
+                <i class="lni lni-lock"></i>
+                <svg width="110" height="72" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M110 54.7589C110 85.0014 85.3757 66.2583 55 66.2583C24.6243 66.2583 0 85.0014 0 54.7589C0 24.5164 24.6243 0 55 0C85.3757 0 110 24.5164 110 54.7589Z" fill="#EBF4FF"/>
+                  </svg> 
+              </div>
+              <div class="content">
+                <h5>Accessible Design</h5>
+          <p>User-friendly interface for ISL and non-ISL users.</p>
+        </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <div class="single-feature wow fadeInUp" data-wow-delay=".6s">
+              <div class="icon">
+                <i class="lni lni-code"></i>
+                <svg width="110" height="72" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M110 54.7589C110 85.0014 85.3757 66.2583 55 66.2583C24.6243 66.2583 0 85.0014 0 54.7589C0 24.5164 24.6243 0 55 0C85.3757 0 110 24.5164 110 54.7589Z" fill="#EBF4FF"/>
+                  </svg> 
+              </div>
+              <div class="content">
+                <h5>Easy to Use</h5>
+                <p>User friendly Design</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+    <!-- ========================= feature style-5 end ========================= -->
+
+    <!-- ========================= about style-4 start ========================= -->
+    <section id="about" class="about-section about-style-4">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-xl-5 col-lg-6">
+            <div class="about-content-wrapper">
+              <div class="section-title mb-30">
+                <h3 class="mb-25 wow fadeInUp" data-wow-delay=".2s">About Us</h3>
+                <p class="wow fadeInUp" data-wow-delay=".3s">  This project addresses communication challenges faced by the deaf and hearing communities.
+          By leveraging deep learning and computer vision, the system enables seamless two-way translation
+          between Indian Sign Language and spoken language.</p>
+              </div>
+              <ul>
+                <li class="wow fadeInUp" data-wow-delay=".35s">
+                  <i class="lni lni-checkmark-circle"></i>
+                  Real-time ISL recognition
+                </li>
+                <li class="wow fadeInUp" data-wow-delay=".4s">
+                  <i class="lni lni-checkmark-circle"></i>
+                 Gesture to text & speech
+                </li>
+                <li class="wow fadeInUp" data-wow-delay=".45s">
+                  <i class="lni lni-checkmark-circle"></i>
+                   Text & voice to ISL gestures
+                </li>
+              </ul>
+               
+            </div>
+          </div>
+          <div class="col-xl-7 col-lg-6">
+            <div class="about-image text-lg-right wow fadeInUp" data-wow-delay=".5s">
+              <img src="../static/assets/img/about/about-4/about-img.png" width="80%" alt="">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ========================= about style-4 end ========================= -->
+ 
+    <!-- ========================= footer style-4 start ========================= -->
+    <footer class="footer footer-style-4">
+      <div class="container">
+        
+        <div class="copyright-wrapper wow fadeInUp" data-wow-delay=".2s">
+          <p>Design and Developed by <a href="https://uideck.com" rel="nofollow" target="_blank">UIdeck</a> Built-with <a href="https://uideck.com" rel="nofollow" target="_blank">Lindy UI Kit</a>. Distributed by <a href="https://themewagon.com" target="_blank">ThemeWagon</a></p>
+        </div>
+      </div>
+    </footer>
+    <!-- ========================= LOGIN MODAL ========================= -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content wow zoomIn">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h4 class="modal-title"> Login</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <form name="frmlogin" method="post">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label">User ID</label>
+            <input type="text" class="form-control" name="userid1" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" name="pass" required>
+          </div>
+
+          <div class="d-grid">
+            <input type="submit" class="btn btn-primary" value="Login">
+          </div>
+
+          <div class="text-center mt-3">
+            <a href="forgetpassword" class="text-decoration-none">
+              Forgot Password?
+            </a>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+<!-- ================= REGISTRATION MODAL ================= -->
+<div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+
+      <!-- HEADER -->
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">User Registration</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- BODY -->
+      <div class="modal-body">
+        <form id="regForm" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label">User ID</label>
+              <input type="text" name="userid" class="form-control"
+                     onchange="makeGetRequest1(this.value)" required>
+              <div id="useridvali"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">User Name</label>
+              <input type="text" name="usernm" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Password</label>
+              <input type="password" name="pswd" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Mobile Number</label>
+              <input type="text" name="mobileno" pattern="^\d{10}$"
+                     class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Email Address</label>
+              <input type="email" name="emailid"
+                     pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+                     class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Photo</label>
+              <input type="file" name="photo" class="form-control">
+            </div>
+
+          </div>
+
+          <!-- FOOTER -->
+          <div class="text-end mt-4">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Register
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+    <!-- ========================= footer style-4 end ========================= -->
+
+    <!-- ========================= scroll-top start ========================= -->
+    <a href="#" class="scroll-top"> <i class="lni lni-chevron-up"></i> </a>
+    <!-- ========================= scroll-top end ========================= -->
+		
+
+    <!-- ========================= JS here ========================= -->
+    <script src="../static/assets/js/bootstrap-5.0.0-beta1.min.js"></script>
+    <script src="../static/assets/js/tiny-slider.js"></script>
+    <script src="../static/assets/js/wow.min.js"></script>
+    <script src="../static/assets/js/main.js"></script>
+    <script src="../static/assets/js/bootstrap-5.0.0-beta1.min.js"></script>
+<script src="../static/assets/js/wow.min.js"></script>
+<script>
+  new WOW().init();
+</script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function () {
+
+  $("form[name='frmlogin']").on("submit", function (e) {
+    e.preventDefault();
+
+    $.ajax({
+      url: "/login/",
+      type: "POST",
+      data: {
+        userid: $("input[name='userid1']").val(),
+        pass: $("input[name='pass']").val(),
+        csrfmiddlewaretoken: $("input[name='csrfmiddlewaretoken']").val()
+      },
+      success: function (res) {
+        if (res.status === "success") {
+          $('#loginModal').modal('hide');
+
+          window.location.href = res.redirect;
+        } else {
+          alert("Invalid User ID or Password");
+        }
+      },
+      error: function () {
+        alert("Server error. Please try again later.");
+      }
+    });
+  });
+
+});
+</script>
+<script>
+$(document).ready(function () {
+
+  $("#regForm").on("submit", function(e){
+    e.preventDefault();
+
+    var formData = new FormData(this);
+
+    $.ajax({
+      url: "/registerUser/",
+      type: "POST",
+      data: formData,
+      processData: false,
+      contentType: false,
+      headers: {
+        "X-CSRFToken": $("input[name='csrfmiddlewaretoken']").val()
+      },
+      success: function(res){
+        alert(res.message);
+        if(res.status === "success"){
+          $("#regForm")[0].reset();
+        }
+      },
+      error: function(){
+        alert("Server error");
+      }
+    });
+  });
+
+});
+</script>
+
+  </body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Sign Language Detection</title>
+</head>
+
+<body>
+{% include "top_user.html" %}
+<h2>Sign Language Detection</h2>
+
+<video id="video" width="400" height="300" autoplay></video>
+
+<p id="result">Prediction: </p>
+
+<canvas id="canvas" width="200" height="200" style="display:none;"></canvas>
+
+{% csrf_token %}
+
+<script>
+
+const video = document.getElementById('video');
+
+// Start camera
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+    video.srcObject = stream;
+});
+
+// Capture frame automatically every 1 second
+setInterval(captureImage, 1000);
+
+function captureImage(){
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    ctx.drawImage(video,0,0,200,200);
+
+    let image = canvas.toDataURL("image/jpeg");
+
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    fetch("/predict_sign/",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json",
+            "X-CSRFToken": csrftoken
+        },
+        body:JSON.stringify({
+            image:image
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        document.getElementById("result").innerHTML =
+        "Prediction: " + data.prediction;
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dataset Generator (2 Hands Fixed)</title>
+
+    <!-- MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+    <style>
+        body { text-align:center; font-family: Arial; }
+        video, canvas { border:2px solid black; border-radius:10px; }
+        input, button { padding:10px; font-size:16px; margin:5px; }
+    </style>
+</head>
+
+<body>
+{% include "top.html" %}
+<h2>📊 Dataset Generator (Both Hands)</h2>
+
+<video id="video" width="400" height="300" autoplay muted></video>
+<br>
+<canvas id="canvas" width="400" height="300"></canvas>
+
+<br><br>
+
+<input type="text" id="labelInput" placeholder="Enter Label (1 / 2 / 3)">
+<br>
+
+<button onclick="startCapture()">▶ Start</button>
+<button onclick="stopCapture()">⏹ Stop</button>
+
+<p id="status">Status: Idle</p>
+
+{% csrf_token %}
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let capturing = false;
+let lastSent = 0;
+
+// =========================
+// CAMERA START
+// =========================
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+    video.srcObject = stream;
+});
+
+// =========================
+// MEDIAPIPE HANDS
+// =========================
+const hands = new Hands({
+    locateFile: (file) =>
+        `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+});
+
+hands.setOptions({
+    maxNumHands: 2,   // ✅ FIXED (IMPORTANT)
+    modelComplexity: 1,
+    minDetectionConfidence: 0.6,
+    minTrackingConfidence: 0.6
+});
+
+// =========================
+// PROCESS FRAME
+// =========================
+hands.onResults(async (results) => {
+
+    ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+
+    // Draw landmarks
+    if (results.multiHandLandmarks) {
+        results.multiHandLandmarks.forEach(landmarks => {
+            drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {color: 'green'});
+            drawLandmarks(ctx, landmarks, {color: 'red'});
+        });
+    }
+
+    if (!capturing) return;
+
+    let now = Date.now();
+    if (now - lastSent < 300) return;
+    lastSent = now;
+
+    let label = document.getElementById("labelInput").value;
+
+    if (!label) {
+        document.getElementById("status").innerText = "⚠ Enter label!";
+        return;
+    }
+
+    // =========================
+    // HANDLE BOTH HANDS
+    // =========================
+    let hand1 = new Array(63).fill(0);
+    let hand2 = new Array(63).fill(0);
+
+    if (results.multiHandLandmarks) {
+
+        // Hand 1
+        if (results.multiHandLandmarks[0]) {
+            hand1 = [];
+            results.multiHandLandmarks[0].forEach(lm => {
+                hand1.push(lm.x, lm.y, lm.z);
+            });
+
+            let base_x = hand1[0];
+            let base_y = hand1[1];
+
+            for (let i = 0; i < hand1.length; i += 3) {
+                hand1[i] -= base_x;
+                hand1[i+1] -= base_y;
+            }
+        }
+
+        // Hand 2
+        if (results.multiHandLandmarks[1]) {
+            hand2 = [];
+            results.multiHandLandmarks[1].forEach(lm => {
+                hand2.push(lm.x, lm.y, lm.z);
+            });
+
+            let base_x = hand2[0];
+            let base_y = hand2[1];
+
+            for (let i = 0; i < hand2.length; i += 3) {
+                hand2[i] -= base_x;
+                hand2[i+1] -= base_y;
+            }
+        }
+    } else {
+        document.getElementById("status").innerText = "❌ No hand detected";
+        return;
+    }
+
+    // ✅ FINAL 126 FEATURES
+    let finalRow = hand1.concat(hand2);
+
+    // =========================
+    // SEND TO DJANGO
+    // =========================
+    fetch("/save_landmark/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({
+            landmarks: finalRow,
+            label: label
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("status").innerText =
+            "✅ Saved: " + label + " | Total: " + data.count;
+    })
+    .catch(err => {
+        console.log(err);
+        document.getElementById("status").innerText = "❌ Error!";
+    });
+});
+
+// =========================
+// CAMERA LOOP
+// =========================
+const camera = new Camera(video, {
+    onFrame: async () => {
+        await hands.send({image: video});
+    },
+    width: 400,
+    height: 300
+});
+
+camera.start();
+
+// =========================
+// BUTTONS
+// =========================
+function startCapture(){
+    capturing = true;
+    document.getElementById("status").innerText = "▶ Capturing...";
+}
+
+function stopCapture(){
+    capturing = false;
+    document.getElementById("status").innerText = "⏹ Stopped";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+{% include "top_user.html" %}
+
+<div class="container">
+
+<div class="card shadow">
+
+<div class="card-header bg-dark text-white">
+<h4>Message Details</h4>
+</div>
+
+<div class="card-body">
+<p><b>From:</b> {{data.1}}</p>
+
+<p><b>To:</b> {{data.2}}</p>
+
+<p><b>Subject:</b> {{data.3}}</p>
+
+<p><b>Date:</b> {{data.7}}</p>
+
+ 
+
+<p>
+<b>Communication Type:</b>
+
+{% if data.6 == "text_sign" %}
+Text → Sign
+{% else %}
+Sign → Text
+{% endif %}
+
+</p>
+
+<hr>
+
+<h5>Message</h5>
+
+<div class="alert alert-light">
+{{data.4}}
+</div>
+
+
+{% if data.5 %}
+
+<hr>
+
+<h5>Sign Representation</h5>
+
+<div>
+
+{% if images %}
+
+<div>
+{% for img in images %}
+
+<img src="{{img}}" 
+style="height:120px;margin:5px;border-radius:6px;">
+
+{% endfor %}
+</div>
+
+{% endif %}
+
+</div>
+
+{% endif %}
+
+</div>
+</div>
+
+</div>

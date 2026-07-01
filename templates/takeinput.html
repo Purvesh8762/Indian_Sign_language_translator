@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Language Detection</title>
+    <style>
+        #countdown {
+            font-size: 24px;
+            color: red;
+        }
+    </style>
+</head>
+<body>
+{% include "top_user.html" %}
+<h2>Sign Language Detection</h2>
+
+<video id="video" width="400" height="300" autoplay></video>
+<br><br>
+
+<button onclick="startCapture()">Capture Gesture</button>
+
+<p id="countdown"></p>
+<p id="result">Prediction: </p>
+
+<canvas id="canvas" width="200" height="200" style="display:none;"></canvas>
+
+{% csrf_token %}
+
+<script>
+const video = document.getElementById('video');
+
+// Open camera
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+    video.srcObject = stream;
+});
+
+// Countdown and capture function
+function startCapture(){
+    let countdown = 3;
+    document.getElementById('countdown').innerText = "Hold your gesture: " + countdown;
+
+    const interval = setInterval(() => {
+        countdown -= 1;
+        if(countdown > 0){
+            document.getElementById('countdown').innerText = "Hold your gesture: " + countdown;
+        } else {
+            clearInterval(interval);
+            document.getElementById('countdown').innerText = "";
+            captureImage();
+        }
+    }, 1000);
+}
+
+function captureImage(){
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Draw current frame to canvas
+    ctx.drawImage(video, 0, 0, 200, 200);
+
+    let image = canvas.toDataURL("image/png");
+
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    fetch("/predict_sign/",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json",
+            "X-CSRFToken": csrftoken
+        },
+        body: JSON.stringify({ image: image })
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById("result").innerText = "Prediction: " + data.prediction;
+    });
+}
+</script>
+
+</body>
+</html>

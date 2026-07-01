@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Pending Dealers</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        .content-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .dealer-photo {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+{% include "top.html" %}
+
+<div class="container mt-4">
+    <div class="content-box">
+        <h2 >Users </h2>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Photo</th>
+                         
+                        <th>Name</th>
+                        <th>Mobile</th>
+                        <th>Email</th>
+                        
+                         
+                        
+                    </tr>
+                </thead>
+                <tbody>
+                {% for d in list %}
+                     <tr>
+                        <td> 
+                            <img src="../static/uploads{{ d.3 }}" class="dealer-photo">
+                        </td>
+                        <td>{{ d.0 }}</td>
+                        <td>{{ d.1 }}</td>
+                        <td>{{ d.2 }}</td>
+                         
+                     
+                       
+                       
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">
+                            No pending dealers found
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function updateStatus(userid, action){
+    if(!confirm("Are you sure?")) return;
+
+    fetch("/updateDealerStatus/", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}",
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: `userid=${userid}&action=${action}`
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message);
+        location.reload();
+    });
+}
+</script>
+
+</body>
+</html>

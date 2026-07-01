@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Sign Detection</title>
+
+    <!-- MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+    <style>
+       
+
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        video, canvas {
+            border: 2px solid black;
+            border-radius: 10px;
+        }
+
+        #predictionBox {
+            font-size: 22px;
+            color: green;
+            margin-top: 10px;
+        }
+
+        #outputText {
+            width: 500px;
+            height: 80px;
+            font-size: 20px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px;
+            font-size: 16px;
+            margin: 5px;
+        }
+        .image-panel {
+    width: 100%; 
+    overflow-y: auto;
+    border: 2px solid #ccc;
+    border-radius: 10px;
+    padding: 10px;
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 3 images per row */
+    gap: 10px;
+}.img-box {
+    text-align: center;
+    font-size: 14px;
+}
+
+.img-box img {
+    width: 170px;
+    height: 9dvi;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #aaa;
+}
+    </style>
+    <script>
+        function submitText(){
+
+    let text = document.getElementById("outputText").value;
+
+    if(!text){
+        alert("No text detected");
+        return;
+    }
+
+    // Redirect back with data
+    window.location.href = "/compose_msg1/?detected_text=" + encodeURIComponent(text);
+}</script>
+</head>
+
+<body>
+{% include "top_user.html" %}
+<h2>Live Sign Language Detection</h2>
+ 
+<div class="container">
+    <video id="video" width="400" height="300" autoplay muted></video>
+    <canvas id="canvas" width="400" height="300"></canvas>
+</div>
+
+<p id="predictionBox">Prediction: -</p>
+
+<textarea id="outputText" placeholder="Recognized text..."></textarea>
+
+<br><button onclick="submitText()"  >
+Submit Text
+</button>
+<button onclick="addSpace()">Space</button>
+<button onclick="clearText()">Clear</button>
+
+<!-- RIGHT: Dataset Images -->
+    <div class="image-panel">
+        {% for item in data %}
+            <div class="img-box">
+                <img src="{{item.image }}" width="80" height="80">
+                <p>{{ item.name }}</p>
+            </div>
+        {% endfor %}
+    </div>
+{% csrf_token %}
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let outputText = "";
+let lastPrediction = "";
+let lastTime = 0;
+let allowRepeat = true;
+
+// =========================
+// CAMERA
+// =========================
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => video.srcObject = stream);
+
+// =========================
+// MEDIAPIPE
+// =========================
+const hands = new Hands({
+    locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+});
+
+hands.setOptions({
+    maxNumHands: 2,
+    modelComplexity: 1,
+    minDetectionConfidence: 0.6,
+    minTrackingConfidence: 0.6
+});
+
+// =========================
+// MAIN LOOP
+// =========================
+hands.onResults(async (results) => {
+
+    ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+
+    // Draw hands
+    if (results.multiHandLandmarks) {
+        results.multiHandLandmarks.forEach(landmarks => {
+            drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {color: '#00FF00'});
+            drawLandmarks(ctx, landmarks, {color: '#FF0000'});
+        });
+    } else {
+        // 👉 Hand removed → allow repeat again
+        allowRepeat = true;
+        lastPrediction = "";
+        return;
+    }
+
+    // =========================
+    // PREPARE DATA (126 features)
+    // =========================
+    let hand1 = new Array(63).fill(0);
+    let hand2 = new Array(63).fill(0);
+
+    if (results.multiHandLandmarks[0]) {
+        hand1 = [];
+        results.multiHandLandmarks[0].forEach(lm => {
+            hand1.push(lm.x, lm.y, lm.z);
+        });
+
+        let bx = hand1[0], by = hand1[1];
+        for (let i = 0; i < hand1.length; i += 3) {
+            hand1[i] -= bx;
+            hand1[i+1] -= by;
+        }
+    }
+
+    if (results.multiHandLandmarks[1]) {
+        hand2 = [];
+        results.multiHandLandmarks[1].forEach(lm => {
+            hand2.push(lm.x, lm.y, lm.z);
+        });
+
+        let bx = hand2[0], by = hand2[1];
+        for (let i = 0; i < hand2.length; i += 3) {
+            hand2[i] -= bx;
+            hand2[i+1] -= by;
+        }
+    }
+
+    let finalRow = hand1.concat(hand2);
+
+    // =========================
+    // SEND TO BACKEND
+    // =========================
+    try {
+        const res = await fetch("/predict_signAL/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({ landmarks: finalRow })
+        });
+
+        const data = await res.json();
+        let label = data.prediction;
+        let confidence = data.confidence;
+
+        document.getElementById("predictionBox").innerText =
+            "Prediction: " + label + " (" + confidence.toFixed(2) + ")";
+
+        if (confidence < 0.7) return;
+
+        let now = Date.now();
+
+        // =========================
+        // DUPLICATE CONTROL LOGIC
+        // =========================
+        if (label === lastPrediction && !allowRepeat) return;
+
+        // cooldown (avoid fast repeats)
+        if (now - lastTime < 800) return;
+
+        lastTime = now;
+        lastPrediction = label;
+        allowRepeat = false;
+
+        // =========================
+        // TEXT FORMAT
+        // =========================
+        if (outputText.length === 0) {
+            outputText += label.toUpperCase();
+        } else {
+            outputText += label.toLowerCase();
+        }
+
+        document.getElementById("outputText").value = outputText;
+
+    } catch (err) {
+        console.log(err);
+    }
+});
+
+// =========================
+// CAMERA LOOP
+// =========================
+const camera = new Camera(video, {
+    onFrame: async () => {
+        await hands.send({image: video});
+    },
+    width: 400,
+    height: 300
+});
+camera.start();
+
+// =========================
+// BUTTONS
+// =========================
+function addSpace(){
+    outputText += " ";
+    document.getElementById("outputText").value = outputText;
+
+    // allow next letter after space
+    allowRepeat = true;
+    lastPrediction = "";
+}
+
+function clearText(){
+    outputText = "";
+    lastPrediction = "";
+    allowRepeat = true;
+    document.getElementById("outputText").value = "";
+}
+</script>
+
+</body>
+</html>

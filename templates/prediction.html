@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Sign Language Detection</title>
+
+<style>
+
+#container{
+position:relative;
+width:600px;
+}
+
+video{
+width:600px;
+border:2px solid black;
+}
+
+#overlay{
+position:absolute;
+top:0;
+left:0;
+}
+
+#result{
+font-size:30px;
+color:green;
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Sign Language Gesture Detection</h2>
+
+<div id="container">
+
+<video id="video" autoplay></video>
+
+<canvas id="overlay"></canvas>
+
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<h2 id="result">Prediction...</h2>
+
+<script>
+
+const video = document.getElementById("video")
+const canvas = document.getElementById("canvas")
+const overlay = document.getElementById("overlay")
+
+const ctx = canvas.getContext("2d")
+const overlayCtx = overlay.getContext("2d")
+
+navigator.mediaDevices.getUserMedia({video:true})
+.then(stream=>{
+video.srcObject = stream
+})
+
+function getCookie(name){
+
+let cookieValue = null
+
+if(document.cookie && document.cookie !== ''){
+
+const cookies = document.cookie.split(';')
+
+for(let i=0;i<cookies.length;i++){
+
+const cookie = cookies[i].trim()
+
+if(cookie.substring(0,name.length+1)===(name+'=')){
+
+cookieValue = decodeURIComponent(cookie.substring(name.length+1))
+
+break
+
+}
+
+}
+
+}
+
+return cookieValue
+}
+
+const csrftoken = getCookie('csrftoken')
+
+function drawROI(){
+
+overlay.width = video.videoWidth
+overlay.height = video.videoHeight
+
+overlayCtx.clearRect(0,0,overlay.width,overlay.height)
+
+overlayCtx.strokeStyle = "red"
+overlayCtx.lineWidth = 3
+
+// ROI box (same as python)
+overlayCtx.strokeRect(150,100,200,200)
+
+}
+
+setInterval(()=>{
+ctx.strokeStyle="red"
+ctx.lineWidth=3
+ctx.strokeRect(150,100,200,200)
+canvas.width = video.videoWidth
+canvas.height = video.videoHeight
+
+ctx.drawImage(video,0,0)
+
+drawROI()
+
+let frame = canvas.toDataURL("image/jpeg")
+
+let formData = new FormData()
+
+formData.append("frame",frame)
+
+fetch("/predict/",{
+
+method:"POST",
+
+headers:{
+"X-CSRFToken":csrftoken
+},
+
+body:formData
+
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+
+document.getElementById("result").innerText = data.prediction
+
+})
+
+},800)
+
+</script>
+
+</body>
+</html>

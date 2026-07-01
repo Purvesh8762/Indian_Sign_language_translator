@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>ISL Translator</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+#signBox {
+    min-height: 260px;
+}
+#signImage {
+    max-height: 220px;
+}
+</style>
+</head>
+
+<body class="bg-light">
+{% include "top_user.html" %}
+
+<div class="container">
+
+<div class="card shadow">
+<div class="card-header bg-primary text-white">
+<h4>Compose Message</h4>
+</div>
+
+<div class="card-body">
+
+<form method="post" action="/send_message/">
+{% csrf_token %}
+
+<div class="mb-3">
+<label>Select Receiver</label>
+<select name="receiver" class="form-control" required>
+<option value="">Select User</option>
+
+{% for u in users %}
+<option value="{{u.0}}">
+{{u.1}}
+</option>
+{% endfor %}
+
+</select>
+</div>
+
+
+<div class="mb-3">
+<label>Subject</label>
+<input type="text" name="subject" class="form-control">
+</div>
+
+
+<div class="mb-3">
+<label>Enter Message</label>
+
+<textarea name="text" id="textInput"
+class="form-control"
+rows="3"
+placeholder="Type message for Text → Sign translation">{{ detected_text }}</textarea>
+
+</div>
+
+
+<div class="mb-3">
+
+<label>Communication Type</label><br>
+
+<label>
+<input type="radio" name="msg_type" value="text_sign" checked>
+Text → Sign
+</label>
+
+<br>
+
+<label>
+<input type="radio" name="msg_type" value="sign_text">
+Sign → Text
+</label>
+
+</div>
+
+
+<button type="button" id="translateBtn"
+class="btn btn-info">
+
+Preview Sign
+ 
+
+<button type="button" id="openSignPage" class="btn btn-warning">
+Open Sign Detection
+</button>
+</button><button class="btn btn-success">
+Send Message
+</button>
+
+</form> 
+<hr>
+
+<!-- WORD-WISE DISPLAY -->
+<div id="signBox"></div>
+
+</div>
+</div>
+
+</div>
+
+<!-- ================= POPUP PLAYER ================= -->
+<div class="modal fade" id="signModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-center p-3">
+      <img id="popupImage" class="img-fluid mb-2">
+      <h5 id="popupLabel"></h5>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DATASET MODAL ================= -->
+<div class="modal fade" id="datasetModal">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">All Sign Dataset</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="row">
+
+        {% for sign in signs %}
+        <div class="col-md-2 mb-3 text-center dataset-card">
+
+            <div class="card p-2 shadow-sm">
+                <h6>{{ sign }}</h6>
+
+                {% with "dataset/Indian/"|add:sign|add:"/"|add:"1.jpg" as img_path %}
+                <img src="/static/{{ img_path }}" class="img-fluid">
+                {% endwith %}
+
+            </div>
+
+        </div>
+        {% endfor %}
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<hr>
+
+
+<div id="signBox" class="text-center">
+
+<img id="signImage"
+class="img-fluid rounded shadow d-none"
+style="max-height:200px;">
+
+<div id="signLabel"
+class="mt-2 text-muted fw-semibold"></div>
+
+</div>
+
+
+<input type="hidden"
+name="image_paths"
+id="imagePaths">
+
+
+<br>
+
+
+
+</div>
+</div>
+
+</div>
+
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+
+let signImages=[]
+let currentIndex=0
+let playTimer=null
+
+function playSigns(images){
+
+signImages=images
+currentIndex=0
+
+$("#imagePaths").val(images.join(","))
+
+if(playTimer) clearInterval(playTimer)
+
+$("#signImage").removeClass("d-none")
+
+showFrame()
+
+playTimer=setInterval(function(){
+
+currentIndex++
+
+if(currentIndex>=signImages.length){
+clearInterval(playTimer)
+return
+}
+
+showFrame()
+
+},1000)
+
+}
+
+
+function showFrame(){
+
+let imgPath=signImages[currentIndex]
+
+let phrase=imgPath.split("/").slice(-2,-1)[0].replaceAll("_"," ")
+
+$("#signImage").attr("src",imgPath)
+
+$("#signLabel").text(phrase)
+
+}
+
+
+$("#translateBtn").click(function(){
+
+let text=$("#textInput").val().trim()
+
+if(!text){
+alert("Enter message text")
+return
+}
+
+$.ajax({
+
+url:"/process_input_al/",
+type:"POST",
+data: { text: text },
+        headers: { "X-CSRFToken": "{{ csrf_token }}" },
+
+        success: function (res) {
+            renderWords(res.words);
+        }
+ 
+
+})
+
+})
+
+/* ================= WORD DISPLAY ================= */
+function renderWords(words) {
+
+    let html = "";
+
+    window.allSigns = [];
+
+    words.forEach(wordObj => {
+
+        html += `<div class="mb-4 p-3 border rounded bg-white">`;
+        html += `<h5 class="text-primary">${wordObj.word.toUpperCase()}</h5>`;
+        html += `<div class="d-flex gap-2 flex-wrap">`;
+
+        wordObj.images.forEach(img => {
+            html += `<img src="${img}" class="border rounded">`;
+            window.allSigns.push(img);
+        });
+
+        html += `</div></div>`;
+    });
+
+    $("#signBox").html(html);
+}
+
+
+/* ================= POPUP PLAYER ================= */
+let index = 0;
+let timer;
+
+$("#popupBtn").click(function () {
+
+    if (!window.allSigns || window.allSigns.length === 0) {
+        alert("No signs");
+        return;
+    }
+
+    index = 0;
+
+    $("#signModal").modal("show");
+
+    showFrame();
+
+    timer = setInterval(() => {
+
+        index++;
+
+        if (index >= window.allSigns.length) {
+            clearInterval(timer);
+            return;
+        }
+
+        showFrame();
+
+    }, 800);
+});
+
+
+function showFrame() {
+
+    let img = window.allSigns[index];
+    let label = img.split("/").slice(-2, -1)[0];
+
+    $("#popupImage").attr("src", img);
+    $("#popupLabel").text(label);
+}
+
+
+/* ================= DATASET BUTTON ================= */
+$("#datasetBtn").click(function () {
+    $("#datasetModal").modal("show");
+});
+$("#openSignPage").click(function(){
+
+    let type = $("input[name='msg_type']:checked").val();
+
+    if(type !== "sign_text"){
+        alert("Please select Sign → Text first");
+        return;
+    }
+
+    window.location.href = "/sign-to-text/";
+});
+</script> 

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Sign Language Detection App</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="../static/assets/css/bootstrap.min.css" rel="stylesheet">
+<link href="../static/assets/css/font-awesome.min.css" rel="stylesheet">
+<link href="../static/css/style1.css" rel="stylesheet">
+<style>
+body {
+    background: #f4f6f9;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* NAVBAR */
+.navbar {
+    background: #04519e;
+    border: none;
+}
+
+.navbar-brand, .navbar-nav>li>a {
+    color: #fff !important;
+}
+
+/* SIDEBAR */
+.sidebar {
+    position: fixed;
+    top: 50px;
+    left: 0;
+    width: 220px;
+    height: 100%;
+    background: #04519e;
+    padding-top: 20px;
+}
+
+.sidebar a {
+    display: block;
+    color: #cfd8dc;
+    padding: 12px 20px;
+    text-decoration: none;
+}
+
+.sidebar a:hover, .sidebar a.active {
+    background: #95d3dc;
+    color: #fff;
+}
+
+/* CONTENT */
+.content {
+    margin-left: 220px;
+    margin-top: 60px;
+    padding: 25px;
+
+    /* Background image */
+    background:
+        
+        url('../static/assets/images/back1.jpg') no-repeat center center;
+
+    background-size: cover;
+    min-height: calc(100vh - 60px);
+}
+
+/* FOOTER */
+.footer {
+    color: #777;
+    font-size: 12px;
+    margin-top: 30px;
+} 
+
+.animated-brand {
+    font-weight: 900;
+    font-size: 25px;
+    background: linear-gradient(
+        90deg,
+        cyan,
+        white,
+        white
+    );
+    background-size: 200% auto;
+
+    color: transparent !important;
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    animation: brandShimmer 4s linear infinite;
+    text-shadow: 0 0 12px rgba(0, 114, 255, 0.4);
+}
+
+/* Keyframes */
+@keyframes brandShimmer {
+    0% {
+        background-position: 0% center;
+    }
+    100% {
+        background-position: 200% center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-fixed-top fixed-top">
+    <div class="container-fluid">
+        <div class="navbar-header">
+            <a class="navbar-brand animated-brand" href="#">Indian Sign Language Translator</a>
+        </div>
+        
+    </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <!-- PROFILE BOX -->
+    <div style="text-align:center; padding:15px 10px; border-bottom:1px solid #37474f;">
+        
+        {% if request.session.photo and request.session.photo != "NA" %}
+            <img src="../static/uploads{{ request.session.photo }}"
+                 style="width:90px;height:90px;border-radius:50%;
+                        border:3px solid #00bcd4;object-fit:cover;">
+        {% else %}
+            <img src="../static/uploads/admin.jpg"
+                 style="width:90px;height:90px;border-radius:50%;
+                        border:3px solid #00bcd4;">
+        {% endif %}
+
+        <div style="margin-top:10px;color:#fff;font-weight:600;">
+            {{ request.session.userid }}
+        </div>
+
+        <div style="font-size:12px;color:#90caf9;">
+            ({{ request.session.utype|title }})
+        </div>
+    </div>
+    <a href="/admin/" class="active">
+        <i class="fa fa-dashboard"></i> Dashboard
+    </a>
+      <a href="/dsgenerator/">
+        <i class="fa fa-user-plus"></i> Manage Gesture Dataset
+    </a>
+    <a href="/upload_dataset1/">
+        <i class="fa fa-user-plus"></i> Upload Dataset
+    </a>
+
+     <a href="/dataset-report/">
+        <i class="fa fa-user-plus"></i> Dataset
+    </a>
+     
+    <a href="/viewUsers/">
+        <i class="fa fa-users"></i> Users
+    </a>
+     
+    <a href="#">
+        <i class="fa fa-microchip"></i> Train Model
+    </a>
+     <a href="/logout/">
+        <i class="fa fa-logout"></i> Logout
+    </a>
+</div>
+
+<!-- CONTENT AREA -->
+<div class="content">
+  
+<script src="../static/assets/js/jquery.min.js"></script>
+<script src="../static/assets/js/bootstrap.min.js"></script>
+</body>
+</html>

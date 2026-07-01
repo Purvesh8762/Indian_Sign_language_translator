@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Upload ISL Dataset</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+.content-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+</style>
+</head>
+
+<body>
+{% include "top.html" %}
+
+<div class="container-fluid mt-4">
+<div class="card shadow-sm border-0">
+
+<div class="card-header bg-primary text-white">
+<h5 class="mb-0">Upload ISL Phrase Dataset</h5>
+</div>
+
+<div class="card-body">
+
+<form id="datasetForm" enctype="multipart/form-data">
+{% csrf_token %}
+
+<!-- Phrase -->
+<div class="mb-3">
+<label class="form-label">Select Phrase</label>
+<select class="form-select" name="phrase" id="phraseSelect" required>
+<option value="">-- Select Phrase --</option>
+{% for p in phrases %}
+<option value="{{ p }}">{{ p }}</option>
+{% endfor %}
+<option value="other">Other (Add New Phrase)</option>
+</select>
+</div>
+
+<!-- New Phrase -->
+<div class="mb-3 d-none" id="newPhraseBox">
+<label class="form-label">Enter New Phrase</label>
+<input type="text" class="form-control" name="new_phrase">
+</div>
+
+<!-- Images -->
+<div class="mb-3">
+<label class="form-label">Upload Images</label>
+<input type="file" class="form-control" name="images" multiple required>
+</div>
+
+<button type="submit" class="btn btn-primary">
+Upload Dataset
+</button>
+
+</form>
+
+<div id="uploadMsg" class="mt-3"></div>
+
+</div>
+</div>
+</div>
+
+<script>
+/* Show / Hide New Phrase */
+$("#phraseSelect").on("change", function () {
+    $("#newPhraseBox").toggleClass("d-none", this.value !== "other");
+});
+
+/* AJAX Submit */
+$("#datasetForm").on("submit", function (e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+
+    $.ajax({
+        url: "{% url 'upload_dataset' %}",
+        type: "POST",
+        data: formData,
+        processData: false,
+        contentType: false,
+
+        success: function (res) {
+            $("#uploadMsg").html(
+                `<div class="alert alert-success">${res.message}</div>`
+            );
+            $("#datasetForm")[0].reset();
+            $("#newPhraseBox").addClass("d-none");
+        },
+
+        error: function (xhr) {
+            $("#uploadMsg").html(
+                `<div class="alert alert-danger">
+                    Upload failed: ${xhr.responseText}
+                 </div>`
+            );
+        }
+    });
+});
+</script>
+
+</body>
+</html>
