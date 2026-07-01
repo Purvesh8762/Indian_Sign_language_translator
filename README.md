@@ -171,7 +171,7 @@ Computer Science Engineering Graduate
 
 GitHub: https://github.com/Purvesh8762
 
-LinkedIn: *(Add your LinkedIn profile here)*
+LinkedIn: https://www.linkedin.com/in/purvesh-savalakhe-006621214
 
 ---
 
